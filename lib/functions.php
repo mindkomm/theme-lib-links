@@ -25,6 +25,9 @@ function make_anchor_link($url)
 /**
  * Checks if a URL is external or internal.
  *
+ * URLs without a host, like relative URLs, anchors, `mailto:` or `tel:` links, are not considered external. Use the
+ * `wp_internal_hosts` filter (WordPress 6.2+) to treat additional hosts as internal.
+ *
  * @since 1.0.0
  * @example
  * ```php
@@ -44,14 +47,26 @@ function make_anchor_link($url)
  */
 function is_external_url($url)
 {
-    $link_url = wp_parse_url($url);
-    $home_url = wp_parse_url(home_url());
+    $host = wp_parse_url($url, PHP_URL_HOST);
 
-    if ($link_url['host'] === $home_url['host']) {
+    // URLs without a host (relative URLs, anchors, mailto: or tel: links) don't lead to another site.
+    if (null === $host) {
         return false;
     }
 
-    return true;
+    // Seriously malformed URLs can't be matched to the current site.
+    if (false === $host) {
+        return true;
+    }
+
+    $internal_hosts = [strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))];
+
+    // Respect the `wp_internal_hosts` filter, available since WordPress 6.2.
+    if (function_exists('wp_internal_hosts')) {
+        $internal_hosts = array_merge($internal_hosts, wp_internal_hosts());
+    }
+
+    return ! in_array(strtolower($host), $internal_hosts, true);
 }
 
 /**

@@ -46,6 +46,9 @@ echo make_anchor_link( 'https://www.mind.ch/onepager/subsection' );
 
 <p class="summary">Checks if a URL is external or internal.</p>
 
+URLs without a host, like relative URLs, anchors, `mailto:` or `tel:` links, are not considered external. Use the
+`wp_internal_hosts` filter (WordPress 6.2+) to treat additional hosts as internal.
+
 `is_external_url( string $url )`
 
 **Returns:** `bool` Whether the URL is external.
