@@ -3,6 +3,7 @@
   "release-type": "php",
   "prerelease": false,
   "draft": false,
+  "include-v-in-tag": false,
   "pull-request-header": "Release-please has created a release",
   "packages": {
     ".": {
